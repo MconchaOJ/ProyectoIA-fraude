@@ -19,18 +19,18 @@ engaña porque solo el 0,172 % de las transacciones son fraude).
 
 ## Instalación desde cero
 
-Requiere **Python 3.14** (probado con **Python 3.14.6** en Windows; versiones anteriores como Python 3.10 producen errores de compatibilidad con las dependencias fijadas en `requirements.txt`).
+Requiere **Python 3.11 o superior** (probado en Windows con **Python 3.11.9** y **Python 3.14.6**; versiones anteriores como Python 3.10 producen errores de compatibilidad con las dependencias fijadas en `requirements.txt`).
 
 ```bash
 # 1. Crear y activar el entorno virtual
 python -m venv .venv
 # Windows (PowerShell):
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 # Linux / macOS:
 source .venv/bin/activate
 
 # 2. Instalar dependencias (versiones fijadas)
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # 3. Descargar el dataset a data/creditcard.csv (desde la raíz del proyecto)
 python -m src.descargar_datos
@@ -48,21 +48,26 @@ Todos los comandos se ejecutan desde la raíz del proyecto, con el entorno activ
 | Exploración de datos | `notebooks/01_exploracion.ipynb` |
 | Baseline lineal | `notebooks/02_baseline.ipynb` |
 | Modelado comparativo (Avance 2) | `notebooks/03_modelos.ipynb` |
-| Entrenar todos los modelos (Avance 2) | `python -m src.entrenar_modelos` |
+| Evaluación final, costo y Test (Entrega Final) | `notebooks/04_evaluacion_final.ipynb` |
+| Entrenar los 7 modelos | `python -m src.entrenar_modelos` |
+| Calibrar costo (Val) y evaluar Test final | `python -m src.evaluacion_final` |
 | Entrenar solo baseline | `python -m src.entrenar_baseline` |
 | Regenerar CSV de ejemplo | `python -m src.crear_csv_ejemplo` |
 | Interfaz en Streamlit | `streamlit run app/app.py` |
 
 Los notebooks se abren con `jupyter notebook`.
 
-### Entrenar los modelos
+### Reproducir todos los resultados del informe final desde cero
 
 ```bash
-# Entrena los 5 modelos del Avance 2 (Random Forest, SMOTE, Balanced, Baseline, Isolation Forest)
+# 1. Entrenar y serializar los 7 modelos sobre Train (semilla 42) y evaluar Validación
 python -m src.entrenar_modelos
+
+# 2. Calibrar umbral por costo en Validación (theta* = 0.30) y ejecutar evaluación ciega única en Test
+python -m src.evaluacion_final
 ```
 
-Genera los binarios serializados `.joblib` y sus metadatos `.json` en `models/`, además de la comparativa de validación en `docs/resultados_modelos_val.csv`.
+Genera todos los binarios `.joblib` y metadatos `.json` en `models/`, los resultados reproducibles en `docs/resultados_modelos_val.csv`, `docs/resultados_test_final.csv`, `docs/analisis_errores_test.json` y los gráficos finales en `docs/capturas/`.
 
 ### Ejecutar la interfaz
 
@@ -72,30 +77,31 @@ streamlit run app/app.py
 
 - **Video demostración Streamlit:** [https://youtu.be/-i5SbHytWRg](https://youtu.be/-i5SbHytWRg)
 
-Se abre en el navegador (http://localhost:8501). Si acabas de clonar el repositorio, la app funciona de inmediato con el modelo baseline incluido (`models/logistica_sin_balanceo.joblib`); para habilitar los 5 modelos del Avance 2 en local, ejecuta primero `python -m src.entrenar_modelos`. Para probarla se
+Se abre en el navegador (http://localhost:8501). Si acabas de clonar el repositorio, la app funciona de inmediato con el modelo baseline incluido (`models/logistica_sin_balanceo.joblib`); para habilitar los 7 modelos y la pestaña de evaluación final en Test, ejecuta primero los dos comandos de reproducción anteriores. Para probarla se
 puede subir cualquier CSV con las columnas `Time`, `V1`–`V28` y `Amount` (si trae `Class`, se calculan
 métricas) o marcar la opción del CSV de ejemplo, `data/ejemplo_transacciones.csv`. Ese archivo tiene 2.000
 transacciones del conjunto de **validación**, con sus 71 fraudes. Como su proporción de fraudes (3,55 %) es
-mucho mayor que la real, la precisión que se ve en la demo es más alta que la que tendría el modelo en un banco.
+mucho mayor que la real, la precisión que se ve en la demo es más alta que la que tendría el modelo en un banco. Ten en cuenta que la app no elimina duplicados en CSVs subidos manualmente (eso solo ocurre en `cargar_datos()`) y que subir `creditcard.csv` completo incluirá filas de entrenamiento (métricas optimistas).
 
 ## Estructura
 
 ```
 ├── data/          # creditcard.csv (no versionado) y ejemplo_transacciones.csv (demo)
-├── notebooks/     # exploración (01), baseline (02) y modelado comparativo (03)
+├── notebooks/     # exploración (01), baseline (02), modelado (03) y evaluación final (04)
 ├── src/
 │   ├── config.py           # semilla (RANDOM_STATE = 42), rutas y proporciones 70/15/15
 │   ├── descargar_datos.py  # descarga del dataset con kagglehub
 │   ├── datos.py            # carga sin duplicados y partición 70/15/15
-│   ├── modelos.py          # definición de los pipelines (Baseline, Pesos, SMOTE, RF, IF)
+│   ├── modelos.py          # Baseline, Naive Bayes, Pesos, SMOTE, RF, IF e Híbrido RF+IF
 │   ├── evaluacion.py       # métricas, curva PR y matriz de confusión
 │   ├── entrenar_baseline.py
-│   ├── entrenar_modelos.py # entrenamiento y comparativa completa del Avance 2
+│   ├── entrenar_modelos.py # entrenamiento y comparativa en Validación (7 modelos)
+│   ├── evaluacion_final.py # calibración de costo (Val) y evaluación ciega única (Test)
 │   └── crear_csv_ejemplo.py
 ├── models/        # metadatos .json, baseline .joblib y binarios entrenados localmente
-├── app/           # interfaz Streamlit multi-modelo
-├── docs/          # registro IAG, presentaciones, métricas de validación y capturas
-└── informe/       # informes técnicos en PDF (Avance 1 y Avance 2)
+├── app/           # interfaz Streamlit multi-modelo y simulador de impacto financiero
+├── docs/          # registro IAG, presentaciones, resultados CSV/JSON y capturas
+└── informe/       # informes técnicos en PDF (Avance 1, Avance 2 e Informe Final)
 ```
 
 ## Reproducibilidad
@@ -119,3 +125,10 @@ mucho mayor que la real, la precisión que se ve en la demo es más alta que la 
   - Interfaz Streamlit actualizada con selector multi-modelo, caché de doble nivel y comparativa poblacional (`app/app.py`).
   - **Video demostración Streamlit:** [https://youtu.be/-i5SbHytWRg](https://youtu.be/-i5SbHytWRg)
   - Informe técnico (`informe/Avance2_Deteccion_Fraude_UBB.pdf`), presentaciones en PDF (`docs/`) y Anexo IAG actualizado (`docs/registro_iag.md`).
+
+- **Etapa 3 / Entrega Final:**
+  - Modelo complementario **Naive Bayes Gaussiano** (conexión Teorema de Bayes, Clases 9–10) y **Modelo Híbrido (`RF + Isolation Forest`, α = 0,05)** implementados en `src/modelos.py`.
+  - Calibración de umbral por **Curva de Costo Financiero Bancario** en Validación (θ* = 0,30 robusto ante variaciones de costo operativo).
+  - Evaluación ciega única sobre el conjunto de Prueba (`Test`: 42.559 tx, 71 fraudes) en `src/evaluacion_final.py` y `notebooks/04_evaluacion_final.ipynb`, alcanzando **Random Forest AUPRC = 0,7932** vs `0,7238` del Baseline, e **Híbrido a θ* = 0,30** con el menor costo financiero estimado (`1.757,44 €` vs `8.304,16 €` sin modelo).
+  - Interfaz final actualizada con simulador financiero en vivo, `Radiografía Multi-Modelo` por transacción y pestaña de resultados en Test con diagnóstico económico de errores para Random Forest (`app/app.py`).
+  - Informe Final completo (`informe/Informe_Final_Deteccion_Fraude_UBB.pdf`, máx. 10 páginas) y Anexo IAG con capturas de evidencia.

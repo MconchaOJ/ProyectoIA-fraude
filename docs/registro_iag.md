@@ -166,6 +166,32 @@
 
 ---
 
+### Entrada 17 — 2026-11-30 — Asistente Antigravity (Etapa 3: Híbrido, Naive Bayes, Costo y Evaluación Ciega en Test)
+- **Prompt (resumido):** Iniciar la etapa 3 cumpliendo todos los compromisos de la Propuesta y Avance 2: incorporar Naive Bayes Gaussiano, el ensamble híbrido Random Forest + Isolation Forest, optimizar el umbral mediante curva de costo financiero bancario, actualizar la interfaz Streamlit y ejecutar la evaluación ciega única sobre el conjunto de Prueba (`Test`).
+- **Idea respaldada por la IAG:** Estructurar una función de costo bancario realista ($c_{\text{FN}}$ estimado exclusivamente con la media de fraudes en `Train` = `116,96 €` vs $c_{\text{FP}} = 5\text{ €}$) barriendo umbrales únicamente sobre **Validación** para elegir $\theta^*$ sin contaminar el conjunto de Prueba; implementar `HibridoRF_IF` y `GaussianNB` dentro de `src/modelos.py` compatibles con `predict_proba` para reutilizar la misma infraestructura de evaluación y Streamlit.
+- **Respuesta / qué entregó:** Implementación de `crear_naive_bayes()` y `HibridoRF_IF` ($\alpha=0,05$) en `src/modelos.py`, script reproducible `src/evaluacion_final.py`, notebook `notebooks/04_evaluacion_final.ipynb`, simulador financiero en vivo y pestaña de Test en `app/app.py`, además de las gráficas de costo, curvas PR en Test e importancia de variables.
+- **Punto crítico detectado:**
+  1. **Riesgo de fuga de información si se estima el costo o $\theta^*$ mirando `Test`:** La IAG inicialmente propuso parametrizar $c_{\text{FN}}$ de forma genérica; el equipo exigió calcularlo exclusivamente sobre los `331` fraudes de `Train` (`116,96 €`) y calibrar $\theta^* = 0,30$ solo en `Validación` antes de descongelar `Test`.
+  2. **Lectura honesta de la ganancia del modelo híbrido:** Aunque el ensamble híbrido (`RF + IF`, $\alpha=0,05$) redujo ligeramente a `24` vs `25` falsos positivos en $\theta^*=0,30$ (`1.757,44 €` vs `1.762,44 €`) y subió marginalmente el AUPRC en Validación (`0,8297` vs `0,8280`), en Test empató con Random Forest puro (`0,7931` vs `0,7932`). El equipo decidió reportar ambos con total honestidad científica en lugar de sobreajustar $\alpha$ sobre Test.
+  3. **Advertencia de compatibilidad en Streamlit:** Al validar `app/app.py` con `AppTest`, la versión `streamlit==1.67.0` emitió advertencias de deprecación sobre `use_container_width`; el equipo las migró a `width="stretch"` / `width="content"`.
+- **Verificación hecha por el equipo:** Ejecución completa de `python -m src.entrenar_modelos`, `python -m src.evaluacion_final`, `jupyter nbconvert --execute notebooks/04_evaluacion_final.ipynb` y pruebas automatizadas de UI con `streamlit.testing.v1.AppTest` probando los 7 modelos sin errores.
+- **Argumentación ética y social:** Bloquear arbitrariamente transacciones legítimas afecta el acceso cotidiano de los usuarios a sus fondos (falsos positivos), mientras que priorizar solo el monto o automatizar rechazos sin revisión humana puede introducir sesgos operativos. El sistema mantiene el rol de **herramienta de apoyo a la decisión** bajo criterio humano, con variables anonimizadas vía PCA.
+
+---
+
+## Matriz Síntesis para Evaluación Final (Anexo IAG Completo — 15 % de la Nota)
+
+| Eje Evaluado | Evidencia en el Proyecto (Trazabilidad Completa) |
+|---|---|
+| **Documentación de prompts** | 17 registros cronológicos desde la concepción del Tema 12 hasta la evaluación ciega final (`docs/registro_iag.md`), complementados con capturas de pantalla de las sesiones reales en `docs/capturas/`. |
+| **Idea respaldada por la IAG** | Encapsulamiento estricto en `Pipeline` / `ImbPipeline` (cero fuga), métricas AUPRC sobre curva PR en desbalance `1:600`, arquitectura de caché dual `< 5 ms` en Streamlit, y calibración de umbral por costo financiero ($\theta^*=0,30$) realizada en Validación antes de abrir Test. |
+| **Punto crítico detectado** | (1) Rechazo de `ROC-AUC` por ocultar miles de falsos positivos tras 42.488 verdaderos negativos; (2) poda obligatoria de Random Forest (`500` árboles sin límite $\rightarrow$ `100` árboles con `max_depth=12`); (3) sesgo del `100 %` de precisión en el lote demo (`3,55 %` vs `0,167 %`), resuelto con *Comparativa Poblacional*; (4) incompatibilidad de Python `3.10` con `requirements.txt` (`3.14.6`); (5) detección en Test de que los 16 FN de RF tienen media más alta (`217,42 €` vs `104,76 €`), revelando la necesidad futura de entrenamiento sensible al monto. |
+| **Evaluación crítica y comparación humana** | Todo el código generado como apoyo fue revisado módulo por módulo, refactorizado en `src/` por el equipo, contrastado contra la teoría vista en clases (Teorema de Bayes, poda de árboles, control de sobreajuste) y validado empíricamente ejecutando scripts y notebooks locales sin uso de APIs externas de IA para predecir u optimizar. |
+| **Argumentación ética y social** | Protección de privacidad (uso exclusivo de componentes PCA anonimizadas ULB, licencia ODbL), transparencia ante el usuario mediante simulador explícito de falsos positivos vs falsos negativos, y declaración explícita tanto en la app como en los informes de que el sistema es estrictamente académico y no sustituye el juicio humano ni constituye recomendación financiera. |
+| **Capturas y evidencias de prompts** | Adjuntas en el Anexo IAG del Informe Final (`informe/Informe_Final_Deteccion_Fraude_UBB.pdf`, Sección 8) como respaldo visual de las consultas, depuraciones y correcciones efectuadas por el equipo. |
+
+---
+
 ### Reflexión Intermedia sobre el Uso de IAG (Anexo Parcial — Avance 2)
 - **Cómo contribuyó:** Aceleró la estructuración modular del código (`src/modelos.py`, `src/entrenar_modelos.py`), la implementación de gráficas comparativas PR y la depuración de errores de integración en Streamlit, liberando tiempo al equipo para el análisis experimental y la preparación de la defensa oral.
 - **Limitaciones y sesgos observados:** (1) Tendencia de los modelos generativos a proponer arquitecturas sobreajustadas (`max_depth=None`, `500` árboles) o métricas inadecuadas para desbalance extremo (`ROC-AUC`, `accuracy`) si no se les imponen restricciones explícitas; (2) inconsistencias ocasionales entre nombres de claves en metadatos JSON y el código consumidor de la app (`KeyError` / `NameError` detectados al ejecutar en local); (3) desfase entre la versión de Python documentada inicialmente (`3.10`) y las versiones reales soportadas por los paquetes congelados (`3.14.6`).

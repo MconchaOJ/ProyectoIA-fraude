@@ -1,6 +1,7 @@
-# Versiones fijadas el 2026-11-07, probadas con Python 3.14.7 en Windows
+# Versiones fijadas, probadas en Windows con Python 3.11 y Python 3.14
 pandas==3.1.1
-numpy==2.5.4
+numpy==2.4.6; python_version < "3.12"
+numpy==2.5.4; python_version >= "3.12"
 scikit-learn==1.9.1
 imbalanced-learn==0.14.2
 matplotlib==3.11.2
