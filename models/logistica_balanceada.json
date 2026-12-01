@@ -4,7 +4,9 @@
   "descripcion": "Técnica 1: Ponderación inversa de clases en la función de costo",
   "tipo": "Supervisado lineal",
   "balanceo": "Ponderación (class_weight)",
-  "fecha_entrenamiento": "2026-11-21T15:56:10",
+  "hiperparametros": "Ponderación (class_weight)",
+  "umbral_por_defecto": 0.5,
+  "fecha_entrenamiento": "2026-11-30T21:28:04",
   "columnas": [
     "Time",
     "V1",
@@ -38,6 +40,14 @@
     "Amount"
   ],
   "random_state": 42,
+  "particion": {
+    "train": 198608,
+    "fraudes_train": 331,
+    "val": 42559,
+    "fraudes_val": 71,
+    "test": 42559,
+    "fraudes_test": 71
+  },
   "metricas_val": {
     "AUPRC": 0.6971,
     "precision": 0.0507,
@@ -111,16 +121,6 @@
       "F1": 0.0046
     }
   ],
-  "tiempo_entrenamiento_s": 1.67,
-  "version_sklearn": "1.9.1",
-  "umbral_por_defecto": 0.5,
-  "particion": {
-    "train": 198608,
-    "fraudes_train": 331,
-    "val": 42559,
-    "fraudes_val": 71,
-    "test": 42560,
-    "fraudes_test": 71
-  },
-  "hiperparametros": "Ponderación (class_weight)"
+  "tiempo_entrenamiento_s": 0.788,
+  "version_sklearn": "1.9.1"
 }

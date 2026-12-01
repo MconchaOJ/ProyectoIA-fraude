@@ -1,14 +1,16 @@
 """
-Definición de los pipelines de todos los modelos del proyecto (Baseline y Avance 2).
+Definición de los pipelines de todos los modelos del proyecto (Baseline, Avance 2 y Entrega Final).
 Centralizado aquí para que los scripts de entrenamiento, notebooks y la interfaz de Streamlit
 usen exactamente la misma configuración sin discrepancias.
 
 Modelos incluidos:
 1. Baseline: Regresión logística sin balanceo (StandardScaler + LogisticRegression).
-2. Balanceado: Regresión logística con ponderación de clases (class_weight='balanced').
-3. Remuestreo: Regresión logística con SMOTE aplicado solo en entrenamiento (imblearn.Pipeline).
-4. No lineal (Ensamble): Random Forest balanceado con árboles de profundidad controlada.
-5. No supervisado: Isolation Forest con normalización de puntaje de anomalía para detección de casos atípicos.
+2. Complementario (Clases 9-10): Naive Bayes gaussiano (StandardScaler + GaussianNB).
+3. Balanceado: Regresión logística con ponderación de clases (class_weight='balanced').
+4. Remuestreo: Regresión logística con SMOTE aplicado solo en entrenamiento (imblearn.Pipeline).
+5. No lineal (Ensamble): Random Forest balanceado con árboles de profundidad controlada (max_depth=12).
+6. No supervisado: Isolation Forest con normalización de puntaje de anomalía para detección de casos atípicos.
+7. Híbrido (Entrega Final): Combinación ponderada de Random Forest supervisado + Isolation Forest no supervisado.
 """
 from typing import Union
 
@@ -18,6 +20,7 @@ from imblearn.pipeline import Pipeline as ImbPipeline
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -121,3 +124,48 @@ def crear_isolation_forest() -> Pipeline:
             random_state=RANDOM_STATE
         )),
     ])
+
+
+def crear_naive_bayes() -> Pipeline:
+    """
+    Modelo Complementario (Propuesta / Clases 9-10): Naive Bayes gaussiano.
+    Conecta el clasificador probabilístico bayesiano con el problema de fraude.
+    """
+    return Pipeline([
+        ("escalado", StandardScaler()),
+        ("modelo", GaussianNB()),
+    ])
+
+
+class HibridoRF_IF(BaseEstimator, ClassifierMixin):
+    """
+    Ensamble híbrido (Entrega Final) que combina la capacidad discriminativa supervisada
+    de Random Forest con el puntaje continuo de anomalías de Isolation Forest:
+        score_hibrido = (1 - alpha) * P_RF(fraude) + alpha * Score_IF(anomalia)
+    """
+    def __init__(self, alpha: float = 0.05, random_state: int = RANDOM_STATE):
+        self.alpha = alpha
+        self.random_state = random_state
+        self.rf_ = None
+        self.if_ = None
+
+    def fit(self, X, y):
+        self.rf_ = crear_random_forest()
+        self.rf_.fit(X, y)
+        self.if_ = crear_isolation_forest()
+        self.if_.fit(X)
+        return self
+
+    def predict_proba(self, X):
+        p_rf = self.rf_.predict_proba(X)[:, 1]
+        p_if = self.if_.predict_proba(X)[:, 1]
+        prob = np.clip((1.0 - self.alpha) * p_rf + self.alpha * p_if, 0.0, 1.0)
+        return np.column_stack([1.0 - prob, prob])
+
+    def predict(self, X):
+        return (self.predict_proba(X)[:, 1] >= 0.5).astype(int)
+
+
+def crear_hibrido_rf_if(alpha: float = 0.05) -> HibridoRF_IF:
+    """Técnica Híbrida (Entrega Final): Random Forest + Isolation Forest."""
+    return HibridoRF_IF(alpha=alpha, random_state=RANDOM_STATE)

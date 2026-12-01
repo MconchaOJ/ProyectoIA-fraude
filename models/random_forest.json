@@ -4,7 +4,9 @@
   "descripcion": "Técnica 3: Ensamble de 100 árboles de decisión no lineales (max_depth=12)",
   "tipo": "Supervisado no lineal",
   "balanceo": "Ponderación (class_weight)",
-  "fecha_entrenamiento": "2026-11-21T15:56:43",
+  "hiperparametros": "Ponderación (class_weight)",
+  "umbral_por_defecto": 0.5,
+  "fecha_entrenamiento": "2026-11-30T21:28:18",
   "columnas": [
     "Time",
     "V1",
@@ -38,6 +40,14 @@
     "Amount"
   ],
   "random_state": 42,
+  "particion": {
+    "train": 198608,
+    "fraudes_train": 331,
+    "val": 42559,
+    "fraudes_val": 71,
+    "test": 42559,
+    "fraudes_test": 71
+  },
   "metricas_val": {
     "AUPRC": 0.828,
     "precision": 0.8667,
@@ -111,16 +121,6 @@
       "F1": 0.0163
     }
   ],
-  "tiempo_entrenamiento_s": 28.936,
-  "version_sklearn": "1.9.1",
-  "umbral_por_defecto": 0.5,
-  "particion": {
-    "train": 198608,
-    "fraudes_train": 331,
-    "val": 42559,
-    "fraudes_val": 71,
-    "test": 42560,
-    "fraudes_test": 71
-  },
-  "hiperparametros": "Ponderación (class_weight)"
+  "tiempo_entrenamiento_s": 11.394,
+  "version_sklearn": "1.9.1"
 }

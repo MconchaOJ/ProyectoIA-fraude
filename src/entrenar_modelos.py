@@ -30,10 +30,12 @@ from src.config import DIR_CAPTURAS, DIR_DOCS, DIR_MODELOS, RANDOM_STATE
 from src.datos import cargar_datos, particionar
 from src.evaluacion import evaluar, graficar_curva_pr
 from src.modelos import (
+    crear_hibrido_rf_if,
     crear_isolation_forest,
     crear_logistica_balanceada,
     crear_logistica_sin_balanceo,
     crear_logistica_smote,
+    crear_naive_bayes,
     crear_random_forest,
 )
 
@@ -60,7 +62,7 @@ def calcular_tabla_umbrales(y_val, puntaje_val, umbrales=UMBRALES_TABLA) -> list
 
 def entrenar_todos():
     print("=" * 70)
-    print("INICIANDO ENTRENAMIENTO Y BENCHMARK DE AVANCE 2 (5 MODELOS)")
+    print("INICIANDO ENTRENAMIENTO Y BENCHMARK EN VALIDACIÓN (7 MODELOS)")
     print("=" * 70)
 
     # 1. Cargar y particionar datos
@@ -113,6 +115,22 @@ def entrenar_todos():
             "tipo": "No supervisado",
             "balanceo": "No aplica",
         },
+        {
+            "id": "naive_bayes",
+            "nombre_ui": "Naive Bayes Gaussiano (Complementario)",
+            "descripcion": "Complementario (Clases 9-10): Clasificador probabilístico basado en el Teorema de Bayes",
+            "creador": crear_naive_bayes,
+            "tipo": "Supervisado probabilístico",
+            "balanceo": "Ninguno",
+        },
+        {
+            "id": "hibrido_rf_if",
+            "nombre_ui": "Híbrido (Random Forest + Isolation Forest)",
+            "descripcion": "Ensamble final: 95% Random Forest balanceado + 5% señal no supervisada de anomalías",
+            "creador": crear_hibrido_rf_if,
+            "tipo": "Híbrido (Sup. + No sup.)",
+            "balanceo": "Ponderación + anomalía (alpha=0.05)",
+        },
     ]
 
     DIR_MODELOS.mkdir(parents=True, exist_ok=True)
@@ -150,9 +168,19 @@ def entrenar_todos():
             "descripcion": config["descripcion"],
             "tipo": config["tipo"],
             "balanceo": config["balanceo"],
+            "hiperparametros": config["balanceo"],
+            "umbral_por_defecto": 0.5,
             "fecha_entrenamiento": datetime.now().isoformat(timespec="seconds"),
             "columnas": list(X_train.columns),
             "random_state": RANDOM_STATE,
+            "particion": {
+                "train": len(y_train),
+                "fraudes_train": int(y_train.sum()),
+                "val": len(y_val),
+                "fraudes_val": int(y_val.sum()),
+                "test": len(y_test),
+                "fraudes_test": int(y_test.sum()),
+            },
             "metricas_val": metricas_limpias,
             "umbrales_val": calcular_tabla_umbrales(y_val, puntaje_val),
             "tiempo_entrenamiento_s": round(t_entrenamiento, 3),
@@ -201,7 +229,7 @@ def entrenar_todos():
     plt.close(fig)
     print(f"\nGráfico comparativo de curvas PR guardado en: {ruta_curva_png}")
     print("=" * 70)
-    print("¡TODOS LOS MODELOS DE AVANCE 2 HAN SIDO ENTRENADOS Y SERIALIZADOS CON ÉXITO!")
+    print("¡TODOS LOS 7 MODELOS HAN SIDO ENTRENADOS Y SERIALIZADOS CON ÉXITO!")
 
 
 if __name__ == "__main__":

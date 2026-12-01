@@ -4,7 +4,9 @@
   "descripcion": "Técnica 4: Aislamiento estocástico de anomalías sin usar etiquetas de fraude",
   "tipo": "No supervisado",
   "balanceo": "No aplica",
-  "fecha_entrenamiento": "2026-11-21T15:56:47",
+  "hiperparametros": "No aplica",
+  "umbral_por_defecto": 0.5,
+  "fecha_entrenamiento": "2026-11-30T21:28:21",
   "columnas": [
     "Time",
     "V1",
@@ -38,6 +40,14 @@
     "Amount"
   ],
   "random_state": 42,
+  "particion": {
+    "train": 198608,
+    "fraudes_train": 331,
+    "val": 42559,
+    "fraudes_val": 71,
+    "test": 42559,
+    "fraudes_test": 71
+  },
   "metricas_val": {
     "AUPRC": 0.1105,
     "precision": 0.0452,
@@ -111,16 +121,6 @@
       "F1": 0.0034
     }
   ],
-  "tiempo_entrenamiento_s": 2.871,
-  "version_sklearn": "1.9.1",
-  "umbral_por_defecto": 0.5,
-  "particion": {
-    "train": 198608,
-    "fraudes_train": 331,
-    "val": 42559,
-    "fraudes_val": 71,
-    "test": 42560,
-    "fraudes_test": 71
-  },
-  "hiperparametros": "No aplica"
+  "tiempo_entrenamiento_s": 2.766,
+  "version_sklearn": "1.9.1"
 }

@@ -4,7 +4,9 @@
   "descripcion": "Baseline 2: StandardScaler + LogisticRegression estándar",
   "tipo": "Supervisado lineal",
   "balanceo": "Ninguno",
-  "fecha_entrenamiento": "2026-11-21T15:56:08",
+  "hiperparametros": "Ninguno",
+  "umbral_por_defecto": 0.5,
+  "fecha_entrenamiento": "2026-11-30T21:28:03",
   "columnas": [
     "Time",
     "V1",
@@ -38,6 +40,14 @@
     "Amount"
   ],
   "random_state": 42,
+  "particion": {
+    "train": 198608,
+    "fraudes_train": 331,
+    "val": 42559,
+    "fraudes_val": 71,
+    "test": 42559,
+    "fraudes_test": 71
+  },
   "metricas_val": {
     "AUPRC": 0.6877,
     "precision": 0.8333,
@@ -111,16 +121,6 @@
       "F1": 0.602
     }
   ],
-  "tiempo_entrenamiento_s": 1.058,
-  "version_sklearn": "1.9.1",
-  "umbral_por_defecto": 0.5,
-  "particion": {
-    "train": 198608,
-    "fraudes_train": 331,
-    "val": 42559,
-    "fraudes_val": 71,
-    "test": 42560,
-    "fraudes_test": 71
-  },
-  "hiperparametros": "Ninguno"
+  "tiempo_entrenamiento_s": 0.566,
+  "version_sklearn": "1.9.1"
 }
