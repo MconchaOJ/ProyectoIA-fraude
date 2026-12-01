@@ -1,0 +1,36 @@
+{
+  "parametros_costo": {
+    "c_fn_media_train_eur": 116.96,
+    "c_fp_operativo_eur": 5.0,
+    "umbral_optimo_rf_val": 0.3,
+    "umbral_optimo_hibrido_val": 0.3,
+    "umbral_optimo_rf_fp10_val": 0.3
+  },
+  "test_total_fraudes_eur": 9240.67,
+  "umbral_050": {
+    "umbral": 0.5,
+    "TP": 55,
+    "FN": 16,
+    "FP": 14,
+    "monto_tp_mediana_eur": 12.31,
+    "monto_tp_media_eur": 104.76,
+    "monto_fn_mediana_eur": 18.98,
+    "monto_fn_media_eur": 217.42,
+    "monto_fn_total_eur": 3478.73,
+    "monto_fp_mediana_eur": 81.89,
+    "monto_fp_media_eur": 118.37
+  },
+  "umbral_optimo": {
+    "umbral": 0.3,
+    "TP": 57,
+    "FN": 14,
+    "FP": 25,
+    "monto_tp_mediana_eur": 12.31,
+    "monto_tp_media_eur": 105.42,
+    "monto_fn_mediana_eur": 18.98,
+    "monto_fn_media_eur": 230.84,
+    "monto_fn_total_eur": 3231.74,
+    "monto_fp_mediana_eur": 65.07,
+    "monto_fp_media_eur": 97.1
+  }
+}
