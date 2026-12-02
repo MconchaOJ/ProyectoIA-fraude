@@ -179,7 +179,7 @@
 
 ---
 
-## Matriz Síntesis para Evaluación Final (Anexo IAG Completo — 15 % de la Nota)
+## Matriz Síntesis para Evaluación Final 
 
 | Eje Evaluado | Evidencia en el Proyecto (Trazabilidad Completa) |
 |---|---|
